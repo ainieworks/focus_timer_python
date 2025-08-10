@@ -1,0 +1,95 @@
+import tkinter as tk
+from tkinter import messagebox
+import winsound
+
+# --- Window Setup ---
+root = tk.Tk()
+root.title("Focus Timer")
+root.geometry("320x200")
+
+# --- Variables ---
+running = False
+phase = "Work"
+total_sessions = 0
+timeleft = 1500  # 25 minutes
+
+# --- Functions ---
+def start_timer():
+    global running
+    if not running:
+        running = True
+        countdown()
+
+def countdown():
+    global timeleft, total_sessions, phase
+    minutes = timeleft // 60
+    seconds = timeleft % 60
+    label.config(text=f"{minutes:02d}:{seconds:02d}")
+    if phase=="Work":
+        label.config(bg="tomato",fg="white")
+    elif phase=="Short Break":
+        label.config(bg="lightgreen",fg="Black")
+    elif phase=="Long Break":
+        label.config(bg="darkgreen",fg="White")
+
+    if running and timeleft > 0:
+        timeleft -= 1
+        root.after(1000, countdown)
+
+    elif timeleft == 0:
+        winsound.Beep(1000, 500)
+
+        if phase == "Work":
+            
+            total_sessions += 1
+            session_label.config(text="Sessions: {total_sessions}")
+
+
+
+            if total_sessions % 4 == 0:
+                phase = "Long Break"
+                timeleft = 1200
+                messagebox.showinfo("Break", "Long break! Relax for 20 minutes.")
+            else:
+                phase = "Short Break"
+                timeleft = 300
+                messagebox.showinfo("Break", "Short break! Relax for 5 minutes.")
+
+        elif phase in ("Short Break", "Long Break"):
+            
+            phase = "Work"
+            timeleft = 1500
+            messagebox.showinfo("Focus", "Time to focus for 25 minutes!")
+
+        countdown()
+
+def stop_timer():
+    global running
+    running = False
+
+def reset_timer():
+    global running, timeleft, phase
+    running = False
+    phase = "Work"
+    timeleft = 1500
+    label.config(text="25:00", bg="white", fg="black")
+    countdown()
+
+# --- Widgets ---
+label = tk.Label(root, text="25:00", font=("Segoe UI", 24))
+label.pack(pady=5)
+
+session_label = tk.Label(root, text="Sessions: 0", font=("Segoe UI", 10))
+session_label.pack()
+
+# Buttons in horizontal line
+button_frame = tk.Frame(root)
+button_frame.pack(pady=10)
+
+tk.Button(button_frame, text="Start", width=8, command=start_timer).pack(side=tk.LEFT, padx=5)
+tk.Button(button_frame, text="Stop", width=8, command=stop_timer).pack(side=tk.LEFT, padx=5)
+tk.Button(button_frame, text="Reset", width=8, command=reset_timer).pack(side=tk.LEFT, padx=5)
+
+# --- Run ---
+root.mainloop()
+ 
